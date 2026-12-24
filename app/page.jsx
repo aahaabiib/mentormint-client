@@ -57,6 +57,7 @@ function Auth({ register, run }) {
       {google && (
         <GoogleOAuthProvider clientId={google}>
           <GoogleLogin
+          use_fedcm_for_button={true}
             onSuccess={(r) => submit("/google", { credential: r.credential })}
             onError={() =>
               run(() => {
