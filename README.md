@@ -1,22 +1,38 @@
-# MentorMint | One-to-one mentoring
-Students need a clear time, price and outcome before committing to a private call. Mentors publish individual hours, students book and review them, and administrators manage roles, access and sandbox payments.
+# MentorMint | client
 
-## Assessment links — replace before submission
-- Client URL and repository — pending
-- API URL and repository — pending
-- Disposable admin login — admin@mint.example / [enter test-only demo password before assessment]
-- Mentor — mentor1@mint.example • Student — student@mint.example. Provide test passwords in the form. Never publish service secrets.
+MentorMint helps students book one hour of focused help. A student can describe a specific problem before the call, then return to the dashboard for a meeting link and written feedback.
 
-## Run locally
-Use Node 24. In server copy .env.example to .env. Set MongoDB URI and DB_NAME, a random 48-byte hex JWT_SECRET and two different disposable ADMIN_PASSWORD and SEED_PASSWORD values (12–72 bytes). Run npm ci, npm run seed once, npm test, then npm run dev. Port 5000. In client copy .env.example to .env.local, run npm ci and npm run dev. Port 3000. Use npm run build for production. Each repo contains its own lockfile.
+[Live app](https://mentormint-client.vercel.app/) · [API](https://mentormint-server.vercel.app/) · [Client source](https://github.com/aahaabiib/mentormint-client) · [Server source](https://github.com/aahaabiib/mentormint-server)
 
-## Integration
-Use the same Google web client ID in both examples. Add both client origins to Google. Use sandbox store credentials on the server only. Use public HTTPS origins without trailing slashes for SERVER_URL and CLIENT_URL. Set NEXT_PUBLIC_API_URL to the API origin and rebuild. Register POST /payment/ipn with the sandbox. Verify returned transaction, BDT amount, risk and status on the server. Test on a disposable database. Never use real financial data.
+## Try the demo
+Sign in at [MentorMint](https://mentormint-client.vercel.app/login). Test passwords are supplied privately in the assessment form. Use simulated payments only.
 
-## Architecture
-Next.js App Router, React JSX, CSS, Express, MongoDB driver via mongoose.mongo, Zod, bcryptjs, JWT and Google ID verification. GET /sessions supports q, category, page, sort (low, high, soon). Each session is one fixed hour. Keeping booking state on the same document allows an atomic open-to-pending update. A unique owner/time index prevents duplicate listings. Payment verification unlocks mentor approval, meeting sharing and completion. Only the booking student can review a completed call. Services and reviews each support full CRUD. Pending holds require manual reconciliation after unsuccessful payments.
+| Role | Test email | What to try |
+|---|---|---|
+| Student | student@mint.example | Search by mentor, filter by topic, sort by fee, book a slot and review a completed session |
+| Mentor | mentor1@mint.example | Publish an hour, edit an open listing, approve a paid session, share a Meet link and leave notes |
+| Admin | admin@mint.example | Inspect transactions, change roles and block or unblock a disposable account |
 
-The JWT is stored in localStorage for refresh persistence and easy cross-origin Bearer requests. This exposes it to injected scripts. The API verifies expiry and reads the current role and block flag from MongoDB. Signing out clears the browser copy but does not revoke another copy before the eight-hour expiry. For production, add revocation, stronger session isolation, rate limits and automated payment recovery.
+## Booking lifecycle
+A mentor publishes a fixed hour in Dhaka time. The first reservation changes an open slot to pending. Verified sandbox payment moves it to paid. The owning mentor approves it and later marks it completed. Only the booking student can post a review. Both listings and reviews support create, read, update and delete.
 
-## Checks
-npm test in server checks payment matching. smoke.js uses a simulated gateway, alters demo records and blocks the demo student. Run only once on a fresh disposable local DB with DB_NAME=mint_test, MONGO_URI=mongodb://127.0.0.1:27017 and the same seed variables after seeding. Run node smoke.js. Never use the assessment database for this check.
+## Stack and access
+Next.js App Router, React JSX, CSS and Lucide power the interface. The Express API uses MongoDB, Zod, bcryptjs, JWT, Google Identity Services and SSLCommerz Sandbox. New accounts start as students.
+
+The browser stores an eight-hour JWT in localStorage so a refresh or a new tab keeps the session. The client sends a Bearer token. The API checks the signature, loads the current user and checks role and ownership. A block or role change takes effect on the next protected request. Injected JavaScript could read the token. Logout clears the local copy, but a copied token remains valid until expiry unless access is blocked.
+
+## Run the client
+Use Node 24 and start the companion API on port 5000. From this repository in PowerShell run
+
+    npm ci
+    Copy-Item .env.example .env.local
+
+Set NEXT_PUBLIC_API_URL to http://localhost:5000 with no trailing slash. Set NEXT_PUBLIC_GOOGLE_CLIENT_ID to the same web client ID as the API and register http://localhost:3000 as a JavaScript origin. Run npm run dev and open http://localhost:3000. For production use npm run build then npm start. Set public values before building.
+
+## Where to look
+- app/Catalog.jsx owns the filters and requests six results per page. Filtering on the server keeps the result count and pagination consistent.
+- app/shared.jsx attaches the token and preserves the requested path when sign-in is required.
+- app/page.jsx handles authentication, session details and checkout.
+- app/Dashboard.jsx presents the signed-in role's actions and statistics.
+
+To test the return path, open a session in a signed-out window, choose Sign in to book and sign in as a student. The same session should reopen.
