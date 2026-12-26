@@ -8,7 +8,7 @@ MentorMint helps students book one hour of focused help. A student can describe 
 Sign in at [MentorMint](https://mentormint-client.vercel.app/login). Test passwords are supplied privately in the assessment form. Use simulated payments only.
 
 | Role | Test email | Password | What to try |
-|---|---|---|
+|---|---|---|---|
 | Student | student@mint.example| AHaabiib@001 | Search by mentor, filter by topic, sort by fee, book a slot and review a completed session |
 | Mentor | mentor1@mint.example | AHaabiib@001 | Publish an hour, edit an open listing, approve a paid session, share a Meet link and leave notes |
 | Admin | admin@mint.example | aahaabiib@001 | Inspect transactions, change roles and block or unblock a disposable account |
